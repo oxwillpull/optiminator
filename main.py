@@ -1,16 +1,37 @@
-# This is a sample Python script.
+# OPTIMINATOR
+import tkinter as tk
+from tkinter import ttk
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+# window
+root = tk.Tk()
+root.title("OPTIMINATOR")
+root.geometry("700x500")
 
+# dropdown min/max
+mode = tk.StringVar(value="Maximize")
+dropdown_choice = ttk.Combobox(root, textvariable=mode, values=["Maximize", "Minimize"],state="readonly", width=14)
+dropdown_choice.grid(row=0, column=0, padx=10, pady=10)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+# v1*x + v2*y + v3*z
+ttk.Label(root, text="Prod_Z = ").grid(row=0, column=1)
 
+entry_vx = ttk.Entry(root, width=10)
+entry_vx.grid(row=0, column=2, padx=5)
+ttk.Label(root, text="x + ").grid(row=0, column=3)
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+entry_vy = ttk.Entry(root, width=10)
+entry_vy.grid(row=0, column=4, padx=5)
+ttk.Label(root, text="y + ").grid(row=0, column=5)
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+entry_vz = ttk.Entry(root, width=10)
+entry_vz.grid(row=0, column=6, padx=5)
+ttk.Label(root, text="z ").grid(row=0, column=7)
+
+# constraints (1,2,3)
+constraints = []
+
+for i in range(1,4):
+    ttk.Label(root, text=f"Constrain {i}").grid(row=i, column=1, padx=10, pady=10, sticky="e")
+
+root.mainloop()
+
