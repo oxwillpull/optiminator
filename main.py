@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
+from solver import solver_lp
 
 class OptiminatorApp:
     def __init__(self, root):
@@ -84,29 +85,102 @@ class OptiminatorApp:
 
             self.constraints.append((cx, cy, cz, sign,cb))
 
-        # bounds (max/min limits (optional))
+        # bounds (max limits (optional))
         ttk.Label(self.root, text="Max bounds").grid(row=5, column=1, padx=10, pady=10, sticky="e")
 
-        self.bx = ttk.Entry(self.root, width=10)
-        self.bx.grid(row=5, column=2, padx=5)
-        ttk.Label(self.root, text="x").grid(row=5, column=3)
+        self.bx_max = ttk.Entry(self.root, width=10)
+        self.bx_max.grid(row=5, column=2, padx=5)
+        ttk.Label(self.root, text="X").grid(row=5, column=3)
 
-        self.by = ttk.Entry(self.root, width=10)
-        self.by.grid(row=5, column=4, padx=5)
-        ttk.Label(self.root, text="y").grid(row=5, column=5)
+        self.by_max = ttk.Entry(self.root, width=10)
+        self.by_max.grid(row=5, column=4, padx=5)
+        ttk.Label(self.root, text="Y").grid(row=5, column=5)
 
-        self.bz = ttk.Entry(self.root, width=10)
-        self.bz.grid(row=5, column=6, padx=5)
-        ttk.Label(self.root, text="z").grid(row=5, column=7)
+        self.bz_max = ttk.Entry(self.root, width=10)
+        self.bz_max.grid(row=5, column=6, padx=5)
+        ttk.Label(self.root, text="Z").grid(row=5, column=7)
+
+        #bounds (min limits(optional))
+        ttk.Label(self.root, text="Min bounds").grid(row=6, column=1, padx=10, pady=10, sticky="e")
+        self.bx_min = ttk.Entry(self.root, width=10)
+        self.bx_min.grid(row=6, column=2, padx=5)
+        ttk.Label(self.root, text="x").grid(row=6, column=3)
+
+        self.by_min = ttk.Entry(self.root, width=10)
+        self.by_min.grid(row=6, column=4, padx=5)
+        ttk.Label(self.root, text="y").grid(row=6, column=5)
+
+        self.bz_min = ttk.Entry(self.root, width=10)
+        self.bz_min.grid(row=6, column=6, padx=5)
+        ttk.Label(self.root, text="z").grid(row=6, column=7)
+
 
         btn_calc = ttk.Button(self.root, text="Calculate", command=self.on_calculate)
-        btn_calc.grid(row=6, column=2, pady=15, sticky="ew")
+        btn_calc.grid(row=7, column=2, pady=15, sticky="ew")
 
         self.result_label = ttk.Label(self.root, text="Result shown here...", font=("Arial", 12, "bold"))
-        self.result_label.grid(row=7, column=1, columnspan=8, sticky="w", pady=10)
+        self.result_label.grid(row=8, column=1, columnspan=8, sticky="w", pady=10)
+
+    def _read_float(self, entry_widget, default=0.0):
+        text = entry_widget.get().strip()
+        if text == "":
+            return default
+        return float(text)
 
     def on_calculate(self):
-        self.result_label.config(text=f"Mode here: {self.mode.get()}")
+        try:
+            c_coeffs = [
+                self._read_float(self.entry_vx, 0.0),
+                self._read_float(self.entry_vy, 0.0),
+                self._read_float(self.entry_vz, 0.0),
+            ]
+
+            constraints_data = []
+            for cx, cy, cz, sign, cb in self.constraints:
+                if (cx.get().strip() == "" and cy.get().strip() == "" and
+                        cz.get().strip() == "" and cb.get().strip() == ""):
+                    continue
+
+                constraints_data.append((
+                    self._read_float(cx, 0.0),
+                    self._read_float(cy, 0.0),
+                    self._read_float(cz, 0.0),
+                    sign.get(),
+                    self._read_float(cb, 0.0)
+                ))
+
+            min_bounds = [
+                self._read_float(self.bx_min, 0.0),
+                self._read_float(self.by_min, 0.0),
+                self._read_float(self.bz_min, 0.0),
+            ]
+
+            max_bounds = [
+                self._read_float(self.bx_max, None),
+                self._read_float(self.by_max, None),
+                self._read_float(self.bz_max, None),
+            ]
+
+        except ValueError:
+            from tkinter import messagebox
+            messagebox.showerror("Input Error", "Introdu doar numere valide!")
+            return
+
+        result = solver_lp(self.mode.get(), c_coeffs, constraints_data, min_bounds, max_bounds)
+
+        if not result["success"]:
+            self.result_label.config(text=f"No solution: {result['message']}", foreground="red")
+            return
+
+        self.last_result = result
+        self.result_label.config(
+            text=(
+                f"Optimal Z = {result['optimal_z']:.2f}   |   "
+                f"x = {result['x']:.2f},   y = {result['y']:.2f},   z = {result['z']:.2f}"
+            ),
+            foreground="green"
+        )
+
 
 if __name__ == "__main__":
     root = tk.Tk()
