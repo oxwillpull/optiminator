@@ -121,12 +121,14 @@ class OptiminatorApp:
         self.result_label = ttk.Label(self.root, text="Result shown here...", font=("Arial", 12, "bold"))
         self.result_label.grid(row=8, column=1, columnspan=8, sticky="w", pady=10)
 
+    # check entry boxes
     def _read_float(self, entry_widget, default=0.0):
         text = entry_widget.get().strip()
         if text == "":
             return default
         return float(text)
 
+    # try to calculate solver.py (0 default / None for max bounds)
     def on_calculate(self):
         try:
             c_coeffs = [
@@ -163,7 +165,7 @@ class OptiminatorApp:
 
         except ValueError:
             from tkinter import messagebox
-            messagebox.showerror("Input Error", "Introdu doar numere valide!")
+            messagebox.showerror("Input Error", "Insert Only Numbers!")
             return
 
         result = solver_lp(self.mode.get(), c_coeffs, constraints_data, min_bounds, max_bounds)
@@ -178,7 +180,7 @@ class OptiminatorApp:
                 f"Optimal Z = {result['optimal_z']:.2f}   |   "
                 f"x = {result['x']:.2f},   y = {result['y']:.2f},   z = {result['z']:.2f}"
             ),
-            foreground="green"
+            foreground="black"
         )
 
 
