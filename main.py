@@ -62,7 +62,7 @@ class OptiminatorApp:
         self.constraints = []
 
         for i in range(2,5):
-            ttk.Label(self.root, text=f"Constrain {i-1}").grid(row=i, column=1, padx=10, pady=10, sticky="e")
+            ttk.Label(self.root, text=f"Constraint {i-1}").grid(row=i, column=1, padx=10, pady=10, sticky="e")
 
             cx = ttk.Entry(self.root, width=10)
             cx.grid(row=i, column=2, padx=5)
@@ -121,14 +121,14 @@ class OptiminatorApp:
         self.result_label = ttk.Label(self.root, text="Result shown here...", font=("Arial", 12, "bold"))
         self.result_label.grid(row=8, column=1, columnspan=8, sticky="w", pady=10)
 
-    # check entry boxes
+    # parse float from entry widget or return default
     def _read_float(self, entry_widget, default=0.0):
         text = entry_widget.get().strip()
         if text == "":
             return default
         return float(text)
 
-    # try to calculate solver.py (0 default / None for max bounds)
+    # collect inputs / run solver.py
     def on_calculate(self):
         try:
             c_coeffs = [

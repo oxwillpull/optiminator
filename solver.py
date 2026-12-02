@@ -23,7 +23,7 @@ def solver_lp(mode, cc, constraints_data, min_bound, max_bound):
             A_eq.append([cx, cy, cz])
             b_eq.append(cb)
 
-    # combine mix(x,y,z)/max(x,y,z)
+    # combine min(x,y,z)/max(x,y,z)
     bounds = list(zip(min_bound, max_bound))
 
     calculate = linprog(c,
