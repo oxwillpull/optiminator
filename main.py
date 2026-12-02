@@ -1,14 +1,15 @@
-# OPTIMINATOR
 import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
 from solver import solver_lp
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from visual import create_graph
 
 class OptiminatorApp:
     def __init__(self, root):
         self.root = root
         self.root.title("OPTIMINATOR")
-        self.root.geometry("800x700")
+        self.root.geometry("800x800")
 
         self.build_ui()
 
@@ -44,7 +45,7 @@ class OptiminatorApp:
         dropdown_choice.grid(row=1, column=0, padx=10, pady=10)
 
         # v1*x + v2*y + v3*z
-        ttk.Label(self.root, text="Prod_Z = ").grid(row=1, column=1)
+        ttk.Label(self.root, text="Products = ").grid(row=1, column=1)
 
         self.entry_vx = ttk.Entry(self.root, width=10)
         self.entry_vx.grid(row=1, column=2, padx=5)
@@ -121,6 +122,11 @@ class OptiminatorApp:
         self.result_label = ttk.Label(self.root, text="Result shown here...", font=("Arial", 12, "bold"))
         self.result_label.grid(row=8, column=1, columnspan=8, sticky="w", pady=10)
 
+        #graph frame
+        self.plot_frame = tk.Frame(self.root)
+        self.plot_frame.grid(row=9, column=0, columnspan=10, pady=10)
+        self.canvas = None
+
     # parse float from entry widget or return default
     def _read_float(self, entry_widget, default=0.0):
         text = entry_widget.get().strip()
@@ -177,11 +183,25 @@ class OptiminatorApp:
         self.last_result = result
         self.result_label.config(
             text=(
-                f"Optimal Z = {result['optimal_z']:.2f}   |   "
+                f"Optimal = {result['optimal_z']:.2f}   |   "
                 f"x = {result['x']:.2f},   y = {result['y']:.2f},   z = {result['z']:.2f}"
             ),
             foreground="black"
         )
+        # delete old graph
+        if self.canvas is not None:
+            self.canvas.get_tk_widget().destroy()
+            self.canvas = None
+
+        # only 2d for now
+        is_2d = (c_coeffs[2] == 0) and all(cz==0 for _, _, cz, _, _ in constraints_data)
+
+        if is_2d:
+            fig = create_graph(constraints_data, result)
+            self.canvas = FigureCanvasTkAgg(fig, master=self.plot_frame)
+            self.canvas.draw()
+            self.canvas.get_tk_widget().pack()
+
 
 
 if __name__ == "__main__":
