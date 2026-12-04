@@ -13,3 +13,4 @@
 * **Constraints & Bounds:** Supports `<=`, `>=`, and `=` constraints alongside optional `Min` and `Max` variable bounds.
 * **2D Graph Visualizer:** Automatically plots constraint lines and highlights the optimal solution point inside the GUI using Matplotlib.
 ---
+*Hasta la vista, until the next version!*
