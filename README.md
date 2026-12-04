@@ -1,5 +1,7 @@
 # OPTIMINATOR — Linear Programming Solver & Visualizer
 
+![Calculator Overview](logo.png)
+
 **Status:** Work in Progress (`v0.1` — Core LP solver and 2D plotting are functional)
 
 **OPTIMINATOR** is a desktop GUI application built in **Python** using **Tkinter**, **SciPy**, and **Matplotlib** that solves 2-variable and 3-variable Linear Programming optimization problems (Maximization & Minimization) and visually plots the constraint lines and optimal solution for 2D cases.
